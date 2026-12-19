@@ -191,6 +191,12 @@ def main():
     from signals import research
     coverage,ranking=research(out,checks)
     report+=coverage
+    if ranking:
+        report+=['## Oportunidad editorial · solo para revisión', 'Seleccionada por coincidencia temática, sin pronóstico de ventas.']
+        focus=ranking[0]
+        idea=draft('YouTube',focus,checks[focus][0])
+        (out/'top-topic.txt').write_text(idea)
+        report+=[idea]
     products=product_report(checks)
     (out/'products.md').write_text('\n'.join(products))
     report+=products
