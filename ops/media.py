@@ -44,7 +44,7 @@ def feed(checks, path,ranking=()):
     ET.indent(root)
     ET.ElementTree(root).write(path,encoding='utf-8',xml_declaration=True)
 
-def video(slug,title,img,dest):
+def video(slug,title,img,dest,item=None):
     with tempfile.TemporaryDirectory() as tmp:
         def caption(key,text,size,y,width,color='white',window='1',bold=True):
             path=Path(tmp)/(key+'.txt')
@@ -52,15 +52,20 @@ def video(slug,title,img,dest):
             font='/usr/share/fonts/truetype/dejavu/DejaVuSans'+('-Bold' if bold else '')+'.ttf'
             return (f"drawtext=fontfile={font}:textfile={path}:expansion=none:fontsize={size}:"
                     f"fontcolor={color}:x=54:y={y}:line_spacing=10:enable='{window}'")
+        frames=item['frames'] if item else [title,catalog[slug][:68],catalog[slug][68:],'Find the full guide on Pickform']
+        mode=item['mode'] if item else 'Quick check'
         vf=','.join([
             'scale=1450:1000:force_original_aspect_ratio=increase,crop=1450:1000',
             "zoompan=z='1+on*0.00022':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=432:s=720x496:fps=24",
             'pad=720:1280:0:135:color=0x171424',
             caption('brand','pickform',40,55,24,'0xd7c4ff'),
-            caption('title',title,38,682,23,'white','lt(t,5)'),
-            caption('tip',catalog[slug],29,672,31,'white','between(t,5,12.99)',False),
-            caption('cta','Find the full guide on Pickform',40,682,23,'0xd7c4ff','gte(t,13)'),
-            caption('url','pickform.mindmasher.chatgpt.site',26,910,38,'white','gte(t,13)',False),
+            caption('mode',mode.upper(),22,76,24,'0x9bedd1') .replace('x=54','x=405'),
+            *[f"drawbox=x={54+i*146}:y=669:w=133:h=6:color=0x9bedd1:t=fill:enable='gte(t,{t})'" for i,t in enumerate([0,4,9,14])],
+            caption('title',frames[0],37,718,22,'white','lt(t,4)'),
+            caption('one',frames[1],32,718,28,'white','gte(t,4)*lt(t,9)',False),
+            caption('two',frames[2],32,718,28,'white','gte(t,9)*lt(t,14)',False),
+            caption('cta',frames[3],36,718,23,'0xd7c4ff','gte(t,14)'),
+            caption('url','pickform.mindmasher.chatgpt.site',26,910,38,'white','gte(t,14)',False),
             caption('disclosure','Amazon affiliate · I may earn commissions on qualifying purchases.',22,1025,44,'0xe4ddfa','1',False),
             'format=yuv420p'])
         subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(img),
@@ -74,5 +79,7 @@ def generate(checks,out,ranking=(),hook=None):
     slug=choose(today,2)
     if checks.get(slug):
         n=IMAGES.index(slug.removesuffix('-comparison'))
-        video(slug,hook or checks[slug][0],Path('p%d.webp'%n),out/'Pickform.mp4')
+        import json
+        data=json.loads((out/'campaign.json').read_text())['TikTok']
+        video(slug,hook or checks[slug][0],Path('p%d.webp'%n),out/'Pickform.mp4',data if 'frames' in data else None)
 
