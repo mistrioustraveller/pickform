@@ -1,0 +1,33 @@
+name: Pickform Daily
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3,9,15,21 * * *'
+      timezone: 'America/New_York'
+  push:
+    branches: [main]
+    paths: ['ops/pickform.py']
+permissions:
+  contents: read
+concurrency:
+  group: pickform-daily
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test offline
+        run: python3 ops/pickform.py --test
+      - name: Verify guides and prepare campaign
+        run: python3 ops/pickform.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pickform-${{ github.run_id }}
+          path: out/
+          retention-days: 30
+          if-no-files-found: error
