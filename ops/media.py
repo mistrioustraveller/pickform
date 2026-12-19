@@ -67,11 +67,12 @@ def video(slug,title,img,dest):
             '-vf',vf,'-frames:v','432','-an','-c:v','libx264','-preset','veryfast',
             '-movflags','+faststart',str(dest)],check=True,timeout=150)
 
-def generate(checks,out,ranking=()):
+def generate(checks,out,ranking=(),hook=None):
     path=Path('ops/feed.xml')
     feed(checks,path,ranking)
     (out/'feed.xml').write_bytes(path.read_bytes())
     slug=choose(today,2)
     if checks.get(slug):
         n=IMAGES.index(slug.removesuffix('-comparison'))
-        video(slug,checks[slug][0],Path('p%d.webp'%n),out/'Pickform.mp4')
+        video(slug,hook or checks[slug][0],Path('p%d.webp'%n),out/'Pickform.mp4')
+
