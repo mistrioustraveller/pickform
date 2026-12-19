@@ -16,9 +16,9 @@ AGENT='PickformReader'
 SOURCES={
     'PC': 'https://www.tomshardware.com/feeds.xml',
     'Tecnología': 'https://arstechnica.com/feed/',
-    'Proyectos': 'https://news.ycombinator.com/rss',
+    'Innovación': 'https://techcrunch.com/feed/',
     'Herramientas': 'https://www.protoolreviews.com/feed/',
-    'Automóvil': 'https://www.autoblog.com/feed',
+    'Automóvil': 'https://www.motor1.com/rss/news/all/',
     'Techos': 'https://www.roofingcontractor.com/rss',
     'Diseño': 'https://hackaday.com/blog/feed/',
 }
