@@ -9,7 +9,7 @@ from pickform import SITE, today, NY, choose, catalog, notice
 IMAGES=['pin-moisture-meters','laser-distance-meters','digital-calipers',
         'portable-work-lights','thermal-cameras','tire-pressure-gauges',
         'cad-laptops','pc-parts','ai-workstations']
-def feed(checks, path):
+def feed(checks, path,ranking=()):
     root=ET.Element('rss',version='2.0')
     channel=ET.SubElement(root,'channel')
     for key,value in [('title','Pickform | Daily buying tips'),('link',SITE),
@@ -21,10 +21,13 @@ def feed(checks, path):
     if path.exists():
         old=ET.parse(path).findall('./channel/item')
     published={i.findtext('link') for i in old}
-    start=dt.date(2026,12,19)
-    for j in range(min(18,(today-start).days+1)):
-        day=today-dt.timedelta(days=j)
-        slug=choose(day,0)
+    day=today
+    history=[i.findtext('link','') for i in old]
+    used={u.removeprefix(SITE).removesuffix('-comparison') for u in history[:3]}
+    choices=[s for s in ranking if s.removesuffix('-comparison') not in used]
+    rotation=[choose(today,i) for i in range(len(catalog))]
+    already=any(i.findtext('pubDate','').startswith(day.strftime('%a, %d %b %Y')) for i in old)
+    for slug in ([] if already else choices+rotation):
         url=SITE+slug
         if url in published or not checks.get(slug): continue
         item=ET.SubElement(channel,'item')
@@ -33,6 +36,7 @@ def feed(checks, path):
                           ('pubDate',format_datetime(dt.datetime.combine(day,dt.time(3),NY)))]:
             ET.SubElement(item,key).text=value
         published.add(url)
+        break
     for item in old:
         url=item.findtext('link','')
         if url.startswith(SITE) and checks.get(url[len(SITE):]): channel.append(item)
@@ -63,9 +67,9 @@ def video(slug,title,img,dest):
             '-vf',vf,'-frames:v','432','-an','-c:v','libx264','-preset','veryfast',
             '-movflags','+faststart',str(dest)],check=True,timeout=150)
 
-def generate(checks,out):
+def generate(checks,out,ranking=()):
     path=Path('ops/feed.xml')
-    feed(checks,path)
+    feed(checks,path,ranking)
     (out/'feed.xml').write_bytes(path.read_bytes())
     slug=choose(today,2)
     if checks.get(slug):
