@@ -24,6 +24,8 @@ jobs:
         run: python3 ops/pickform.py --test
       - name: Verify guides and prepare campaign
         env:
+          AMAZON_CREATORS_ID: ${{ secrets.AMAZON_CREATORS_ID }}
+          AMAZON_CREATORS_SECRET: ${{ secrets.AMAZON_CREATORS_SECRET }}
           YT_ENABLED: ${{ vars.YT_ENABLED }}
           YT_CLIENT: ${{ secrets.YT_CLIENT }}
           YT_SECRET: ${{ secrets.YT_SECRET }}
