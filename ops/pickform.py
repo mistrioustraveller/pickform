@@ -171,6 +171,10 @@ def main():
     with ThreadPoolExecutor(max_workers=3) as pool:
         checks=dict(zip(catalog,pool.map(inspect,catalog)))
     report=[f'# Pickform · {now:%Y-%m-%d %H:%M} NY',f'{sum(map(bool,checks.values()))}/18 guías verificadas · {sum(v[1] for v in checks.values() if v)} enlaces con etiqueta.','']
+    from signals import research
+    from creative import prepare
+    coverage,ranking=research(out,checks)
+    pack,video_report=prepare(out,checks,ranking)
     scheduled=env('GITHUB_EVENT_NAME')=='schedule' and env('GITHUB_RUN_ATTEMPT')=='1' and today>date(2026,12,19)
     for name,offset,hour,fn in [('Facebook',0,9,None),('YouTube',4,15,youtube),('Discourse',9,9,forum),('TikTok',2,21,None)]:
         slug=choose(today,offset)
@@ -180,7 +184,8 @@ def main():
             text='No compartir. '+catalog[slug]
         else:
             title=checks[slug][0]
-            text=draft(name,slug,title)
+            text=pack[name]['caption']
+            if name=='TikTok':text=pack[name]['script']+'\n\n'+text
             if scheduled and now.hour==hour and fn:
                 try: status=fn(slug,title,text)
                 except Exception as err:
@@ -188,9 +193,7 @@ def main():
         report.extend([f'## {name} · {slug}',status,'',text,''])
         (out/(name+'.txt')).write_text(text)
     report+=['## Control de enlaces']+[f'- {k} · {v[1] if v else "ERROR"}' for k,v in checks.items()]
-    from signals import research
-    coverage,ranking=research(out,checks)
-    report+=coverage
+    report+=coverage+video_report
     if ranking:
         report+=['## Oportunidad editorial · solo para revisión', 'Seleccionada por coincidencia temática, sin pronóstico de ventas.']
         focus=ranking[0]
@@ -206,7 +209,7 @@ def main():
     print(report[1])
     if all(checks.values()):
         from media import generate
-        generate(checks,out,ranking)
+        generate(checks,out,ranking,pack['TikTok']['hook'])
     if not all(checks.values()): raise SystemExit(1)
 
 if __name__=='__main__':
@@ -221,6 +224,14 @@ if __name__=='__main__':
                 assert t.count('https://')==1 and SITE+g in t and notice in t
         assert duplicate([(now.isoformat(),'other')],'x')
         assert all(direct(a).endswith('tag=pickform-20') for _,_,a,_ in PRODUCTS)
+        from creative import creative, variant, angle
+        assert angle([{'title':'A vs B'}])=='comparison'
+        for k in [*catalog,'mouse','wiper']:
+            for p in ['Facebook','YouTube','Discourse','TikTok']:
+                c=creative(k,p,{},'test')['caption']
+                assert c.count('https://')==1 and SITE in c and notice in c and 'utm_content=' in c
+        assert variant('x',today,{})[1]=='rotation'
         print('Offline checks passed')
     else:
         main()
+
