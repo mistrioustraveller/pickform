@@ -4,3 +4,4 @@
 .p5{background-image:url(p5.webp)}.p6{background-image:url(p6.webp)}article p a{text-decoration:underline;color:#6033b6}#picks{gap:18px}#picks h2{flex-shrink:0}
 @media(max-width:1160px){#picks{align-items:start;flex-direction:column}}
 .p7{background-image:url(p7.webp)}.part{padding:24px 0;border-bottom:1px solid #ddd}.part p{margin:8px 0}.part a{color:#6234bd;text-decoration:underline;font-weight:bold}
+.p8{background-image:url(p8.webp)}@media(max-width:1320px){#picks{align-items:start;flex-direction:column}}
