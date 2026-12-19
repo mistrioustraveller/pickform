@@ -195,6 +195,9 @@ def main():
     (out/'report.md').write_text(summary)
     if env('GITHUB_STEP_SUMMARY'): Path(env('GITHUB_STEP_SUMMARY')).write_text(summary)
     print(report[1])
+    if all(checks.values()):
+        from media import generate
+        generate(checks,out)
     if not all(checks.values()): raise SystemExit(1)
 
 if __name__=='__main__':
