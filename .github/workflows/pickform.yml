@@ -66,6 +66,36 @@ jobs:
         with:
           name: pickform-${{ github.run_id }}
           path: report
+      - name: Save public video observations for the next run
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('node:fs')
+            const path = 'ops/observations.json'
+            if (!fs.existsSync('report/observations.json')) return
+            const body = fs.readFileSync('report/observations.json','utf8')
+            const records = JSON.parse(body)
+            if (body.length>300000 || Object.keys(records).length>28) throw Error('Invalid history')
+            for (const [date,topics] of Object.entries(records)){
+              if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw Error('Unexpected date')
+              for(const [topic,rows] of Object.entries(topics)){
+                if(!/^[a-z-]{2,35}$/.test(topic)) throw Error('Invalid topic')
+                for(const [id,values] of Object.entries(rows)){
+                  if(!/^[a-f0-9]{24}$/.test(id)||!Array.isArray(values)||values.length!==2||
+                    !Number.isSafeInteger(values[0])||values[0]<0||
+                    !['tutorial','comparison','test','checklist'].includes(values[1])) throw Error('Invalid observation')
+                }
+              }
+            }
+            const content = Buffer.from(body).toString('base64')
+            const args = {...context.repo,path}
+            let sha
+            try {
+              const {data}=await github.rest.repos.getContent({...args,ref:'main'})
+              if (data.content.replace(/\s/g,'')===content) return
+              sha=data.sha
+            } catch(e){if(e.status!==404) throw e}
+            await github.rest.repos.createOrUpdateFileContents({...args,branch:'main',message:'Save public video format observations',content,sha})
       - name: Publish only the verified RSS file
         uses: actions/github-script@v7
         with:
