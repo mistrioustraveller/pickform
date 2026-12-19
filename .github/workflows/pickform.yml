@@ -20,6 +20,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Install video tools
+        run: |
+          if ! command -v ffmpeg || [ ! -f /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          fi
       - name: Test offline
         run: python3 ops/pickform.py --test
       - name: Verify guides and prepare campaign
@@ -45,3 +51,33 @@ jobs:
           path: out/
           retention-days: 30
           if-no-files-found: error
+
+  feed:
+    needs: prepare
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pickform-${{ github.run_id }}
+          path: report
+      - name: Publish only the verified RSS file
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('node:fs')
+            const path = 'ops/feed.xml'
+            const body = fs.readFileSync('report/feed.xml', 'utf8')
+            if (!body.includes('<rss version="2.0">') || body.length > 100000) throw Error('Invalid feed')
+            const content = Buffer.from(body).toString('base64')
+            const args = {...context.repo, path}
+            let sha
+            try {
+              const {data} = await github.rest.repos.getContent({...args,ref:'main'})
+              if(data.content.replace(/\s/g,'')===content) return
+              sha=data.sha
+            } catch(e) { if(e.status!==404) throw e }
+            await github.rest.repos.createOrUpdateFileContents({...args, branch:'main',message:'Publish verified Pickform guide feed',content,sha})
