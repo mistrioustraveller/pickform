@@ -188,6 +188,9 @@ def main():
         report.extend([f'## {name} · {slug}',status,'',text,''])
         (out/(name+'.txt')).write_text(text)
     report+=['## Control de enlaces']+[f'- {k} · {v[1] if v else "ERROR"}' for k,v in checks.items()]
+    from signals import research
+    coverage,ranking=research(out,checks)
+    report+=coverage
     products=product_report(checks)
     (out/'products.md').write_text('\n'.join(products))
     report+=products
@@ -197,7 +200,7 @@ def main():
     print(report[1])
     if all(checks.values()):
         from media import generate
-        generate(checks,out)
+        generate(checks,out,ranking)
     if not all(checks.values()): raise SystemExit(1)
 
 if __name__=='__main__':
