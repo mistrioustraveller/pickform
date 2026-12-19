@@ -32,6 +32,8 @@ jobs:
         env:
           AMAZON_CREATORS_ID: ${{ secrets.AMAZON_CREATORS_ID }}
           AMAZON_CREATORS_SECRET: ${{ secrets.AMAZON_CREATORS_SECRET }}
+          VIDEO_API_KEY: ${{ secrets.VIDEO_API_KEY }}
+          CAMPAIGN_METRICS: ${{ vars.CAMPAIGN_METRICS }}
           YT_ENABLED: ${{ vars.YT_ENABLED }}
           YT_CLIENT: ${{ secrets.YT_CLIENT }}
           YT_SECRET: ${{ secrets.YT_SECRET }}
@@ -81,3 +83,4 @@ jobs:
               sha=data.sha
             } catch(e) { if(e.status!==404) throw e }
             await github.rest.repos.createOrUpdateFileContents({...args, branch:'main',message:'Publish verified Pickform guide feed',content,sha})
+
