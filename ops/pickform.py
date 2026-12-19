@@ -172,7 +172,7 @@ def main():
         checks=dict(zip(catalog,pool.map(inspect,catalog)))
     report=[f'# Pickform · {now:%Y-%m-%d %H:%M} NY',f'{sum(map(bool,checks.values()))}/18 guías verificadas · {sum(v[1] for v in checks.values() if v)} enlaces con etiqueta.','']
     from signals import research
-    from creative import prepare
+    from creative import prepare, creative
     coverage,ranking=research(out,checks)
     pack,video_report=prepare(out,checks,ranking)
     scheduled=env('GITHUB_EVENT_NAME')=='schedule' and env('GITHUB_RUN_ATTEMPT')=='1' and today>date(2026,12,19)
@@ -197,7 +197,7 @@ def main():
     if ranking:
         report+=['## Oportunidad editorial · solo para revisión', 'Seleccionada por coincidencia temática, sin pronóstico de ventas.']
         focus=ranking[0]
-        idea=draft('YouTube',focus,checks[focus][0])
+        idea=creative(focus,'YouTube',{},'checklist')['caption']
         (out/'top-topic.txt').write_text(idea)
         report+=[idea]
     products=product_report(checks)
@@ -231,6 +231,8 @@ if __name__=='__main__':
                 c=creative(k,p,{},'test')['caption']
                 assert c.count('https://')==1 and SITE in c and notice in c and 'utm_content=' in c
         assert variant('x',today,{})[1]=='rotation'
+        from editor_test import verify
+        verify()
         print('Offline checks passed')
     else:
         main()
