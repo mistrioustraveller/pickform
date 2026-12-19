@@ -1,0 +1,58 @@
+{
+ "2026-12-19": {
+  "laser-distance-meters": {
+   "629dc5c1ed5ee2ac27432664": [
+    1,
+    "checklist"
+   ],
+   "7ecc40e2dd81c65129ffad7a": [
+    1,
+    "checklist"
+   ]
+  },
+  "pc-parts": {
+   "1db7a4e1388f11fba56a5f39": [
+    59,
+    "checklist"
+   ],
+   "78b555095c831a6af1dd5f4c": [
+    684,
+    "checklist"
+   ],
+   "acb8402aed566b3cae009f28": [
+    73,
+    "checklist"
+   ],
+   "bbdaae6849a8539f47b3c1f8": [
+    454,
+    "checklist"
+   ],
+   "cde401b35dfcb13d30540ef8": [
+    139,
+    "checklist"
+   ]
+  },
+  "thermal-cameras": {
+   "87eee67feb76fd29a8e53d75": [
+    15,
+    "comparison"
+   ],
+   "929e2fb70b36762fe5e313a9": [
+    7,
+    "comparison"
+   ],
+   "a2f27eaeed82380fed589e23": [
+    88,
+    "test"
+   ],
+   "d6c0a3214a5ef90254ec6369": [
+    5,
+    "checklist"
+   ],
+   "dc84dcba2d9837e38b6ab38e": [
+    21,
+    "test"
+   ]
+  }
+ }
+}
