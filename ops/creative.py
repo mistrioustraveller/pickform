@@ -69,21 +69,9 @@ def angle(rows):
         elif re.search(r'\b(review|tested|test)\b',t):labels.append('test')
     return max(labels,key=labels.count) if labels else 'checklist'
 
-def variant(platform,day,metrics):
-    fallback='AB'[(day.toordinal()+day.toordinal()//18)%2]
-    try:
-        a,b=[metrics[platform][key] for key in 'AB']
-        for x in [a,b]:
-            if any(type(x[f])!=int for f in ['impressions','clicks','orders']):raise ValueError
-            if not 0<=x['orders']<=x['clicks']<=x['impressions'] or x['impressions']<500:raise ValueError
-        field='orders' if min(a['orders'],b['orders'])>=5 else 'clicks'
-        x,y=[r[field]/r['impressions'] for r in (a,b)]
-        if max(x,y)>min(x,y)*1.15 and day.toordinal()%5:
-            return ('A' if x>y else 'B'),field
-    except (ValueError,TypeError,KeyError):pass
-    return fallback,'rotation'
+from editor import choose_copy as variant, write_copy, observe
 
-def creative(k,p,metrics,style):
+def creative(k,p,metrics,style,forced=None):
     slug,fragment,tip=assets(k)
     query,tags,a,b=topics[topic(k)]
     if k.endswith('-comparison'):
@@ -98,17 +86,20 @@ def creative(k,p,metrics,style):
         }.get(topic(k),(a,b))
     if k=='tire-pressure-gauges-comparison':query,tags='roadside kit','RoadsideKit CarCare'
     v,why=variant(p,today,metrics)
+    if forced:v,why=forced,"preview"
     headline=a if v=='A' else b
-    lead={'comparison':'Compare before buying','test':'One thing to test','tutorial':'Quick walkthrough','checklist':'Buying checklist'}[style]
     tracking=urlencode(dict(utm_source=p.lower(),utm_medium='organic_social',utm_campaign=k,utm_content=v))
     url=SITE+slug+'?'+tracking+('#'+fragment if fragment else '')
     hashtags=' '.join('#'+s for s in tags.split()) if p!='Discourse' else ''
     if p=='TikTok':hashtags+=' #BuyingTips'
-    title=(query+' | '+headline) if p=='YouTube' else headline
-    body=f'{title}\n{lead} · {tip}\n\nSee my guide on Pickform, my website. {notice}\n{url}\n{hashtags}'.strip()
-    hook=lead+' · '+headline if style!='checklist' else headline
-    return dict(title=title,hook=hook,tip=tip,caption=body,variant=v,basis=why,format=style,
-                script=f'0–5s {hook}\n5–13s {tip}\n13–18s See my guide on Pickform.\nOverlay: {notice}')
+    if k=='ai-workstations-comparison' and v=='A':headline='Local AI or cloud AI?'
+    if k=='thermal-cameras-comparison' and v=='B':headline='Check before calling it a leak'
+    if p=='YouTube':headline=query+' | '+headline
+    item=write_copy(k,p,style,headline,v,url,hashtags,notice)
+    item['basis']=why
+    item['topic']=k
+    return item
+
 def questions(checks):
     # No authors or comment bodies in public artifacts. Manual review only.
     result=[]
@@ -133,21 +124,27 @@ def prepare(out,checks,ranking):
     unique=list(dict.fromkeys(map(topic,keys)))
     with ThreadPoolExecutor(max_workers=3) as pool:data=dict(pool.map(scan,unique))
     report=['## Video · metadatos públicos','PeerTube por vistas entre coincidencias de la muestra. YouTube por vistas en los últimos 90 días si se conecta.']
+    learned,days=observe(data,today,out)
+    report.append(f'Historial público de PeerTube · {days} fechas. Formatos con ventaja observada · {len(learned)}. Las señales externas no son ventas ni datos de tu cuenta.')
+    report.append('rotation = sin datos suficientes. inconclusive = sin diferencia clara. exploration = prueba de alternativa.')
     styles={}
     for k,d in data.items():
         rows=[r for x in d.values() if isinstance(x,list) for r in x]
-        styles[k]=angle(rows)
-        report.append('- '+k+' · '+styles[k]+' · '+', '.join(p+' '+(str(len(x)) if isinstance(x,list) else x) for p,x in d.items()))
+        styles[k]=learned.get(k,angle(rows))
+        report.append('- '+k+' · '+styles[k]+(' (crecimiento)' if k in learned else ' (referencia)')+' · '+', '.join(p+' '+(str(len(x)) if isinstance(x,list) else x) for p,x in d.items()))
     (out/'references.json').write_text(json.dumps(data,indent=2,ensure_ascii=False))
     styles.update({k:styles[topic(k)] for k in keys})
     pack={}
+    alternatives={}
     for p,i in [('Facebook',0),('YouTube',4),('Discourse',9),('TikTok',2)]:
         k=choose(today,i)
         if k not in styles:continue
         pack[p]=creative(k,p,metrics,styles[k])
+        alternatives[p]=[creative(k,p,{},styles[k],forced=x) for x in 'AB']
         report.append(f"- {p} · {pack[p]['variant']} · {pack[p]['basis']}")
     for k in extras:
         if k in styles:pack[k]=creative(k,'YouTube',metrics,styles[k])
+    (out/'alternatives.json').write_text(json.dumps(alternatives,indent=2,ensure_ascii=False))
     (out/'campaign.json').write_text(json.dumps(pack,indent=2,ensure_ascii=False))
     if os.getenv('VIDEO_API_KEY'):
         try:
