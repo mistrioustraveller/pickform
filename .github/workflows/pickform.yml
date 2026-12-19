@@ -23,6 +23,18 @@ jobs:
       - name: Test offline
         run: python3 ops/pickform.py --test
       - name: Verify guides and prepare campaign
+        env:
+          YT_ENABLED: ${{ vars.YT_ENABLED }}
+          YT_CLIENT: ${{ secrets.YT_CLIENT }}
+          YT_SECRET: ${{ secrets.YT_SECRET }}
+          YT_REFRESH: ${{ secrets.YT_REFRESH }}
+          FORUM_ORIGIN: ${{ vars.FORUM_ORIGIN }}
+          FORUM_CATEGORY: ${{ vars.FORUM_CATEGORY }}
+          FORUM_USER: ${{ vars.FORUM_USER }}
+          FORUM_KEY: ${{ secrets.FORUM_KEY }}
+          RULES_URL: ${{ vars.RULES_URL }}
+          RULES_SHA256: ${{ vars.RULES_SHA256 }}
+          FORUM_GUIDES: ${{ vars.FORUM_GUIDES }}
         run: python3 ops/pickform.py
       - uses: actions/upload-artifact@v4
         if: always()
