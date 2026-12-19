@@ -122,6 +122,49 @@ def draft(platform,slug,title):
     question={'Facebook':'What would you check first?', 'YouTube':'What would you try on your next project?', 'Discourse':'What other checks have worked for you, and why?'}[platform]
     return f'{title}\n\n{tip}\n\n{question}\n\nI wrote a guide on my site, Pickform. {notice}\n{SITE+slug}'
 
+
+PRODUCTS=[
+ ('pin-moisture-meters','General Tools MMD4E','B00275F5O2','Comprobar una mancha en madera o panel de yeso'),
+ ('laser-distance-meters','Bosch GLM165-25G','B0931YY9LZ','Medir habitaciones para presupuestos'),
+ ('digital-calipers','Mitutoyo 500-196-30','B00IG46NL2','Medir piezas para CAD'),
+ ('thermal-cameras','FLIR C5','B08B9CBMY2','Documentar diferencias de temperatura'),
+ ('pc-parts','Samsung 990 PRO 2TB','B0BHJJ9Y77','Almacenar proyectos y juegos'),
+ ('pc-parts','AMD Ryzen 7 9800X3D','B0DKFMSMYK','Montar un equipo AM5 orientado a juegos')]
+def direct(asin):
+    if not re.fullmatch('[A-Z0-9]{10}',asin): raise ValueError('ASIN')
+    return 'https://www.amazon.com/dp/'+asin+'/ref=nosim?tag=pickform-20'
+
+def product_report(checks):
+    rows=['## Productos para revisión editorial','As an Amazon Associate I earn from qualifying purchases.',
+          'Selección por utilidad, sin datos de ventas. Verificar vendedor, variante y disponibilidad antes de publicar.']
+    for slug,name,asin,reason in PRODUCTS:
+        if checks.get(slug):
+            rows.append(f'- [{name} (paid link)]({direct(asin)}) · {reason}')
+    if not env('AMAZON_CREATORS_ID') or not env('AMAZON_CREATORS_SECRET'):
+        return rows+['Creators API sin conectar. Enlaces construidos localmente.']
+    try:
+        token=api('https://api.amazon.com/auth/o2/token',{},dict(
+            grant_type='client_credentials',scope='creatorsapi::default',
+            client_id=env('AMAZON_CREATORS_ID'),client_secret=env('AMAZON_CREATORS_SECRET')))['access_token']
+        slug,name,asin,_=PRODUCTS[(today.toordinal()+now.hour//6)%len(PRODUCTS)]
+        if not checks.get(slug): return rows+['Guía bloqueada.']
+        headers={'Authorization':'Bearer '+token,'x-marketplace':'www.amazon.com'}
+        result=api('https://creatorsapi.amazon/catalog/v1/searchItems',headers,
+                   dict(partnerTag='pickform-20',marketplace='www.amazon.com',keywords=name,
+                        itemCount=10,resources=['itemInfo.title']))
+        matches=[]
+        for item in result['searchResult']['items']:
+            title=item['itemInfo']['title']['displayValue'].lower()
+            score=sum(w.lower() in title for w in name.split())
+            if score==len(name.split()): matches.append(item['asin'])
+        rows.append('Coincidencias del catálogo por nombre de modelo · '+name)
+        for candidate in sorted(set(matches),key=lambda x:(x!=asin,x))[:3]:
+            rows.append(f'- [{candidate} (paid link)]({direct(candidate)})')
+        if not matches: rows.append('Sin coincidencias completas.')
+    except Exception as err:
+        rows.append('Catálogo sin verificar · '+type(err).__name__+(' '+str(err.code) if isinstance(err,HTTPError) else ''))
+    return rows
+
 def main():
     out=Path('out')
     out.mkdir(exist_ok=True)
@@ -145,6 +188,9 @@ def main():
         report.extend([f'## {name} · {slug}',status,'',text,''])
         (out/(name+'.txt')).write_text(text)
     report+=['## Control de enlaces']+[f'- {k} · {v[1] if v else "ERROR"}' for k,v in checks.items()]
+    products=product_report(checks)
+    (out/'products.md').write_text('\n'.join(products))
+    report+=products
     summary='\n'.join(report)
     (out/'report.md').write_text(summary)
     if env('GITHUB_STEP_SUMMARY'): Path(env('GITHUB_STEP_SUMMARY')).write_text(summary)
@@ -162,6 +208,7 @@ if __name__=='__main__':
                 t=draft(p,g,'Title')
                 assert t.count('https://')==1 and SITE+g in t and notice in t
         assert duplicate([(now.isoformat(),'other')],'x')
+        assert all(direct(a).endswith('tag=pickform-20') for _,_,a,_ in PRODUCTS)
         print('Offline checks passed')
     else:
         main()
