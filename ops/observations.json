@@ -54,5 +54,35 @@
     "test"
    ]
   }
+ },
+ "2026-12-20": {
+  "pc-parts": {
+   "1db7a4e1388f11fba56a5f39": [
+    59,
+    "checklist"
+   ],
+   "78b555095c831a6af1dd5f4c": [
+    686,
+    "checklist"
+   ],
+   "acb8402aed566b3cae009f28": [
+    73,
+    "checklist"
+   ],
+   "bbdaae6849a8539f47b3c1f8": [
+    454,
+    "checklist"
+   ],
+   "cde401b35dfcb13d30540ef8": [
+    139,
+    "checklist"
+   ]
+  },
+  "tire-pressure-gauges": {
+   "0afeac42efc3cc9ca83c467a": [
+    3,
+    "checklist"
+   ]
+  }
  }
 }
