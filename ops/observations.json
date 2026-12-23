@@ -212,5 +212,61 @@
     "checklist"
    ]
   }
+ },
+ "2026-12-23": {
+  "laser-distance-meters": {
+   "629dc5c1ed5ee2ac27432664": [
+    1,
+    "checklist"
+   ],
+   "7ecc40e2dd81c65129ffad7a": [
+    1,
+    "checklist"
+   ]
+  },
+  "pc-parts": {
+   "1db7a4e1388f11fba56a5f39": [
+    59,
+    "checklist"
+   ],
+   "78b555095c831a6af1dd5f4c": [
+    686,
+    "checklist"
+   ],
+   "bbdaae6849a8539f47b3c1f8": [
+    454,
+    "checklist"
+   ],
+   "c41a974fb8d7682fd6d1a82c": [
+    23,
+    "checklist"
+   ],
+   "cde401b35dfcb13d30540ef8": [
+    139,
+    "checklist"
+   ]
+  },
+  "portable-work-lights": {
+   "0f7758cb5d5d96ba21e794a5": [
+    8,
+    "checklist"
+   ],
+   "1ff10a0f5e3c59893f4d1f77": [
+    4,
+    "checklist"
+   ],
+   "849ba68fc7baea1f1d05a322": [
+    28,
+    "tutorial"
+   ],
+   "aa5e1a35de45f13a527f8a5c": [
+    5,
+    "checklist"
+   ],
+   "b7348e1aa620f4acf26326bc": [
+    5,
+    "checklist"
+   ]
+  }
  }
 }
