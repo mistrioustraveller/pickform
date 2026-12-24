@@ -290,5 +290,51 @@
     "checklist"
    ]
   }
+ },
+ "2026-12-24": {
+  "ai-workstations": {
+   "22c5328899f4b09773984b9c": [
+    92,
+    "checklist"
+   ],
+   "3771eaa2f2dcb6f799e62582": [
+    17,
+    "checklist"
+   ],
+   "8a50f53078fc15f383ad3dfb": [
+    17,
+    "checklist"
+   ],
+   "b4011942416678fd0f9f62d8": [
+    39,
+    "checklist"
+   ],
+   "cdf199819bef773cde5ae340": [
+    284,
+    "checklist"
+   ]
+  },
+  "portable-work-lights": {
+   "0f7758cb5d5d96ba21e794a5": [
+    8,
+    "checklist"
+   ],
+   "2ded4050a54ce43bf942697e": [
+    20,
+    "checklist"
+   ],
+   "849ba68fc7baea1f1d05a322": [
+    28,
+    "tutorial"
+   ],
+   "aa5e1a35de45f13a527f8a5c": [
+    5,
+    "checklist"
+   ],
+   "b7348e1aa620f4acf26326bc": [
+    5,
+    "checklist"
+   ]
+  }
  }
 }
