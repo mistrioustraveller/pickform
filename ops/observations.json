@@ -358,5 +358,73 @@
     "checklist"
    ]
   }
+ },
+ "2026-12-25": {
+  "ai-workstations": {
+   "22c5328899f4b09773984b9c": [
+    92,
+    "checklist"
+   ],
+   "3771eaa2f2dcb6f799e62582": [
+    17,
+    "checklist"
+   ],
+   "8a50f53078fc15f383ad3dfb": [
+    17,
+    "checklist"
+   ],
+   "b4011942416678fd0f9f62d8": [
+    39,
+    "checklist"
+   ],
+   "cdf199819bef773cde5ae340": [
+    284,
+    "checklist"
+   ]
+  },
+  "pc-parts": {
+   "78b555095c831a6af1dd5f4c": [
+    687,
+    "checklist"
+   ],
+   "acb8402aed566b3cae009f28": [
+    73,
+    "checklist"
+   ],
+   "bbdaae6849a8539f47b3c1f8": [
+    454,
+    "checklist"
+   ],
+   "c0dd49fbe4ce92a18a09f200": [
+    33,
+    "checklist"
+   ],
+   "cde401b35dfcb13d30540ef8": [
+    139,
+    "checklist"
+   ]
+  },
+  "portable-work-lights": {
+   "1ff10a0f5e3c59893f4d1f77": [
+    4,
+    "checklist"
+   ],
+   "2ded4050a54ce43bf942697e": [
+    20,
+    "checklist"
+   ],
+   "849ba68fc7baea1f1d05a322": [
+    28,
+    "tutorial"
+   ],
+   "aa5e1a35de45f13a527f8a5c": [
+    5,
+    "checklist"
+   ],
+   "b7348e1aa620f4acf26326bc": [
+    5,
+    "checklist"
+   ]
+  }
  }
 }
