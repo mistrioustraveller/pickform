@@ -540,6 +540,28 @@
   }
  },
  "2026-12-28": {
+  "pc-parts": {
+   "1db7a4e1388f11fba56a5f39": [
+    59,
+    "checklist"
+   ],
+   "78b555095c831a6af1dd5f4c": [
+    688,
+    "checklist"
+   ],
+   "bbdaae6849a8539f47b3c1f8": [
+    454,
+    "checklist"
+   ],
+   "c0dd49fbe4ce92a18a09f200": [
+    33,
+    "checklist"
+   ],
+   "cde401b35dfcb13d30540ef8": [
+    139,
+    "checklist"
+   ]
+  },
   "thermal-cameras": {
    "87eee67feb76fd29a8e53d75": [
     15,
