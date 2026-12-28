@@ -538,5 +538,35 @@
     "test"
    ]
   }
+ },
+ "2026-12-28": {
+  "thermal-cameras": {
+   "87eee67feb76fd29a8e53d75": [
+    15,
+    "comparison"
+   ],
+   "929e2fb70b36762fe5e313a9": [
+    7,
+    "comparison"
+   ],
+   "a2f27eaeed82380fed589e23": [
+    88,
+    "test"
+   ],
+   "d6c0a3214a5ef90254ec6369": [
+    5,
+    "checklist"
+   ],
+   "dc84dcba2d9837e38b6ab38e": [
+    21,
+    "test"
+   ]
+  },
+  "tire-pressure-gauges": {
+   "0afeac42efc3cc9ca83c467a": [
+    3,
+    "checklist"
+   ]
+  }
  }
 }
