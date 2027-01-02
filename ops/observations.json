@@ -838,5 +838,73 @@
     "test"
    ]
   }
+ },
+ "2027-01-02": {
+  "pc-parts": {
+   "5d4cff15b7b5f5f3b004a31d": [
+    30,
+    "checklist"
+   ],
+   "78b555095c831a6af1dd5f4c": [
+    689,
+    "checklist"
+   ],
+   "bbdaae6849a8539f47b3c1f8": [
+    454,
+    "checklist"
+   ],
+   "c0dd49fbe4ce92a18a09f200": [
+    34,
+    "checklist"
+   ],
+   "cde401b35dfcb13d30540ef8": [
+    139,
+    "checklist"
+   ]
+  },
+  "portable-work-lights": {
+   "2ded4050a54ce43bf942697e": [
+    20,
+    "checklist"
+   ],
+   "849ba68fc7baea1f1d05a322": [
+    28,
+    "tutorial"
+   ],
+   "aa5e1a35de45f13a527f8a5c": [
+    5,
+    "checklist"
+   ],
+   "b7348e1aa620f4acf26326bc": [
+    5,
+    "checklist"
+   ],
+   "dcfdc3e7aa10b8942dea4f24": [
+    55,
+    "comparison"
+   ]
+  },
+  "thermal-cameras": {
+   "87eee67feb76fd29a8e53d75": [
+    15,
+    "comparison"
+   ],
+   "929e2fb70b36762fe5e313a9": [
+    7,
+    "comparison"
+   ],
+   "a2f27eaeed82380fed589e23": [
+    88,
+    "test"
+   ],
+   "d6c0a3214a5ef90254ec6369": [
+    5,
+    "checklist"
+   ],
+   "dc84dcba2d9837e38b6ab38e": [
+    21,
+    "test"
+   ]
+  }
  }
 }
